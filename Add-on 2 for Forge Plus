@@ -1,0 +1,106 @@
+local Players, RS, UIS, Stats = game:GetService("Players"), game:GetService("RunService"), game:GetService("UserInputService"), game:GetService("Stats")
+local LP = Players.LocalPlayer
+local gui = LP:WaitForChild("PlayerGui"):WaitForChild("PulseForgeMenu", 5)
+if not gui then return end
+
+local BG, DARK, RED, CYAN, YEL, CARD = Color3.fromRGB(9, 12, 19), Color3.fromRGB(15, 20, 32), Color3.fromRGB(235, 55, 60), Color3.fromRGB(0, 240, 225), Color3.fromRGB(245, 205, 55), Color3.fromRGB(10, 42, 54)
+local oldMain = gui:FindFirstChildOfClass("Frame")
+
+local cyber = Instance.new("Frame", gui); cyber.Name = "CyberProMain"
+cyber.Size = UDim2.new(0.94, 0, 0.9, 0); cyber.Position = UDim2.new(0.03, 0, 0.05, 0)
+cyber.BackgroundColor3 = BG; cyber.BackgroundTransparency = 0.04; cyber.Visible = false; cyber.ZIndex = 20; cyber.ClipsDescendants = true
+local cs1 = Instance.new("UIStroke", cyber); cs1.Color = RED; cs1.Thickness = 2
+
+local topBar = Instance.new("Frame", cyber); topBar.Size = UDim2.new(1, -16, 0, 38); topBar.Position = UDim2.new(0, 8, 0, 8); topBar.BackgroundColor3 = DARK; topBar.ZIndex = 22
+local repLbl = Instance.new("TextLabel", topBar); repLbl.Size = UDim2.new(0.28, 0, 1, 0); repLbl.Position = UDim2.new(0, 10, 0, 0); repLbl.BackgroundTransparency = 1
+repLbl.Text = "50 РЕПУТАЦИЯ // " .. LP.Name:upper(); repLbl.TextColor3 = CYAN; repLbl.Font = Enum.Font.GothamBlack; repLbl.TextSize = 11; repLbl.TextXAlignment = Enum.TextXAlignment.Left; repLbl.ZIndex = 23
+
+local statLbl = Instance.new("TextLabel", topBar); statLbl.Size = UDim2.new(0.22, 0, 1, 0); statLbl.Position = UDim2.new(0.73, 0, 0, 0); statLbl.BackgroundTransparency = 1
+statLbl.Text = "€$ 60 FPS | 35ms"; statLbl.TextColor3 = YEL; statLbl.Font = Enum.Font.GothamBold; statLbl.TextSize = 11; statLbl.TextXAlignment = Enum.TextXAlignment.Right; statLbl.ZIndex = 23
+
+local closeBtn = Instance.new("TextButton", topBar); closeBtn.Size = UDim2.new(0, 28, 0, 26); closeBtn.Position = UDim2.new(1, -34, 0.5, -13); closeBtn.BackgroundColor3 = RED
+closeBtn.Text = "✕"; closeBtn.TextColor3 = Color3.new(1,1,1); closeBtn.Font = Enum.Font.GothamBlack; closeBtn.TextSize = 13; closeBtn.ZIndex = 24
+closeBtn.MouseButton1Click:Connect(function() cyber.Visible = false end)
+
+local subPages, tabBtns = {}, {}
+for idx, tName in ipairs({"ИМПЛАНТЫ", "+ ФАЙЛ .FPP", "KEYGEN"}) do
+    local p = Instance.new("Frame", cyber); p.Size = UDim2.new(1, -32, 1, -56); p.Position = UDim2.new(0, 16, 0, 50); p.BackgroundTransparency = 1; p.Visible = (idx == 1); p.ZIndex = 22
+    subPages[idx] = p
+    local tb = Instance.new("TextButton", topBar); tb.Size = UDim2.new(0.13, 0, 0, 26); tb.Position = UDim2.new(0.30 + (idx - 1) * 0.14, 0, 0.5, -13)
+    tb.BackgroundColor3 = (idx == 1) and RED or BG; tb.Text = tName; tb.TextColor3 = (idx == 1) and Color3.new(1,1,1) or CYAN
+    tb.Font = Enum.Font.GothamBlack; tb.TextSize = 10; tb.ZIndex = 24
+    tabBtns[idx] = tb
+    tb.MouseButton1Click:Connect(function()
+        for k, pg in ipairs(subPages) do
+            pg.Visible = (k == idx)
+            tabBtns[k].BackgroundColor3 = (k == idx) and RED or BG
+            tabBtns[k].TextColor3 = (k == idx) and Color3.new(1,1,1) or CYAN
+        end
+    end)
+end
+
+local p1 = subPages[1]
+local slots = Instance.new("ScrollingFrame", p1); slots.Size = UDim2.new(0.32, 0, 0.96, 0); slots.Position = UDim2.new(0.01, 0, 0.02, 0); slots.BackgroundTransparency = 1; slots.ScrollBarThickness = 2; slots.ZIndex = 23
+
+local vp = Instance.new("ViewportFrame", p1); vp.Size = UDim2.new(0.32, 0, 0.9, 0); vp.Position = UDim2.new(0.34, 0, 0.04, 0); vp.BackgroundTransparency = 1; vp.Ambient = CYAN; vp.LightColor = CYAN; vp.ZIndex = 24
+local wm = Instance.new("WorldModel", vp); local cam = Instance.new("Camera", vp); vp.CurrentCamera = cam
+
+local holoYaw, draggingHolo = 0, false
+vp.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then draggingHolo = true end end)
+UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then draggingHolo = false end end)
+UIS.InputChanged:Connect(function(i) if draggingHolo and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseMovement) then holoYaw = holoYaw + i.Delta.X * 0.025 end end)
+
+local insp = Instance.new("Frame", p1); insp.Size = UDim2.new(0.32, 0, 0.86, 0); insp.Position = UDim2.new(0.67, 0, 0.07, 0); insp.BackgroundColor3 = CARD; insp.ZIndex = 25
+local is = Instance.new("UIStroke", insp); is.Color = CYAN; is.Thickness = 2
+local iStat = Instance.new("TextLabel", insp); iStat.Size = UDim2.new(1, 0, 0, 24); iStat.BackgroundColor3 = CYAN; iStat.Text = "  ВЫБЕРИТЕ СЛОТ"; iStat.TextColor3 = BG; iStat.Font = Enum.Font.GothamBlack; iStat.TextSize = 11; iStat.TextXAlignment = Enum.TextXAlignment.Left; iStat.ZIndex = 26
+local iTit = Instance.new("TextLabel", insp); iTit.Size = UDim2.new(1, -16, 0, 40); iTit.Position = UDim2.new(0, 8, 0, 30); iTit.BackgroundTransparency = 1; iTit.Text = "ПИРОБЛОКС OS"; iTit.TextColor3 = CYAN; iTit.Font = Enum.Font.GothamBlack; iTit.TextSize = 14; iTit.TextWrapped = true; iTit.TextXAlignment = Enum.TextXAlignment.Left; iTit.ZIndex = 26
+local iDes = Instance.new("TextLabel", insp); iDes.Size = UDim2.new(1, -16, 0, 95); iDes.Position = UDim2.new(0, 8, 0, 74); iDes.BackgroundTransparency = 1; iDes.Text = "Нажмите на имплант слева для настройки."; iDes.TextColor3 = Color3.new(1,1,1); iDes.Font = Enum.Font.Gotham; iDes.TextSize = 11; iDes.TextWrapped = true; iDes.TextXAlignment = Enum.TextXAlignment.Left; iDes.TextYAlignment = Enum.TextYAlignment.Top; iDes.ZIndex = 26
+local iBtn = Instance.new("TextButton", insp); iBtn.Size = UDim2.new(1, -16, 0, 36); iBtn.Position = UDim2.new(0, 8, 1, -44); iBtn.BackgroundColor3 = RED; iBtn.Text = "УСТАНОВИТЬ"; iBtn.TextColor3 = Color3.new(1,1,1); iBtn.Font = Enum.Font.GothamBlack; iBtn.TextSize = 12; iBtn.Visible = false; iBtn.ZIndex = 26
+
+local selMod = nil
+getgenv().PF_States = getgenv().PF_States or {}
+
+local function refreshSlots()
+    for _, c in ipairs(slots:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
+    local list = {}
+    if listfiles and readfile then
+        for _, f in ipairs(listfiles("PulseForge/mods")) do
+            if f:sub(-4) == ".lua" or f:sub(-4) == ".fpp" then
+                local ok, m = pcall(function() return loadstring(readfile(f))() end)
+                if ok and type(m) == "table" and m.Name then table.insert(list, m) end
+            end
+        end
+    end
+    slots.CanvasSize = UDim2.new(0, 0, 0, #list * 56)
+    for i, m in ipairs(list) do
+        local on = getgenv().PF_States[m.Name] or m.Enabled or false
+        local sl = Instance.new("Frame", slots); sl.Size = UDim2.new(1, -6, 0, 50); sl.Position = UDim2.new(0, 0, 0, (i - 1) * 56); sl.BackgroundColor3 = on and Color3.fromRGB(14, 44, 56) or Color3.fromRGB(28, 14, 20); sl.ZIndex = 24
+        local sk = Instance.new("UIStroke", sl); sk.Color = on and CYAN or RED; sk.Thickness = 1.5
+        local bt = Instance.new("TextButton", sl); bt.Size = UDim2.new(1, -12, 1, 0); bt.Position = UDim2.new(0, 8, 0, 0); bt.BackgroundTransparency = 1; bt.Text = m.Name; bt.TextColor3 = Color3.new(1,1,1); bt.Font = Enum.Font.GothamBold; bt.TextSize = 11; bt.TextXAlignment = Enum.TextXAlignment.Left; bt.ZIndex = 25
+        bt.MouseButton1Click:Connect(function()
+            selMod = m; local act = getgenv().PF_States[m.Name] or m.Enabled or false
+            iStat.Text = act and "  ИСПОЛЬЗУЕТСЯ" or "  ОТКЛЮЧЕНО"; iStat.BackgroundColor3 = act and CYAN or RED
+            iTit.Text = m.Name:upper(); iDes.Text = m.Desc or "Модуль ПлюсФордж."
+            iBtn.Visible = true; iBtn.Text = act and "ОТКЛЮЧИТЬ" or "ВКЛЮЧИТЬ"; iBtn.BackgroundColor3 = act and RED or CYAN; iBtn.TextColor3 = act and Color3.new(1,1,1) or BG
+        end)
+    end
+end
+
+iBtn.MouseButton1Click:Connect(function()
+    if not selMod then return end
+    local nxt = not (getgenv().PF_States[selMod.Name] or selMod.Enabled or false)
+    selMod.Enabled = nxt; getgenv().PF_States[selMod.Name] = nxt
+    if selMod.OnToggle then task.spawn(function() pcall(function() selMod.OnToggle(nxt) end) end) end
+    refreshSlots()
+    iStat.Text = nxt and "  ИСПОЛЬЗУЕТСЯ" or "  ОТКЛЮЧЕНО"; iStat.BackgroundColor3 = nxt and CYAN or RED
+    iBtn.Text = nxt and "ОТКЛЮЧИТЬ" or "ВКЛЮЧИТЬ"; iBtn.BackgroundColor3 = nxt and RED or CYAN; iBtn.TextColor3 = nxt and Color3.new(1,1,1) or BG
+end)
+
+-- Вкладка 2: Создатель .fpp
+local p2 = subPages[2]
+local fName = Instance.new("TextBox", p2); fName.Size = UDim2.new(1, -20, 0, 32); fName.Position = UDim2.new(0, 10, 0, 10); fName.BackgroundColor3 = DARK; fName.TextColor3 = CYAN; fName.PlaceholderText = "Имя файла (.fpp)"; fName.Text = ""; fName.Font = Enum.Font.GothamBlack; fName.TextSize = 12; fName.ZIndex = 24
+local fCode = Instance.new("TextBox", p2); fCode.Size = UDim2.new(1, -20, 1, -96); fCode.Position = UDim2.new(0, 10, 0, 48); fCode.BackgroundColor3 = DARK; fCode.TextColor3 = Color3.fromRGB(160, 245, 255); fCode.PlaceholderText = "Вставьте код..."; fCode.Text = ""; fCode.Font = Enum.Font.Code; fCode.TextSize = 11; fCode.TextXAlignment = Enum.TextXAlignment.Left; fCode.TextYAlignment = Enum.TextYAlignment.Top; fCode.MultiLine = true; fCode.ClearTextOnFocus = false; fCode.ZIndex = 24
+local fSave = Instance.new("TextButton", p2); fSave.Size = UDim2.new(1, -20, 0, 34); fSave.Position = UDim2.new(0, 10, 1, -40); fSave.BackgroundColor3 = CYAN; fSave.Text = "СОХРАНИТЬ В MODS (.FPP)"; fSave.TextColor3 = BG; fSave.Font = Enum.Font.GothamBlack; fSave.TextSize = 12; fSave.ZIndex = 24
+fSave.MouseButton1Click:Connect(function()
+    if writefile and #fCode.Text > 2 then
+        local clean = (fName.Text ~= "" and fName.Text or ("Mod_" .. math.random(100,999))):gsub("%.fpp$",""):gsub("%.lua$","")
