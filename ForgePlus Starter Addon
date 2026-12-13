@@ -1,0 +1,101 @@
+if not writefile or not makefolder or not isfolder then return end
+if not isfolder("PulseForge") then makefolder("PulseForge") end
+if not isfolder("PulseForge/mods") then makefolder("PulseForge/mods") end
+
+-- 1. Lunar Sodium FPS
+writefile("PulseForge/mods/1_Sodium.lua", [=[
+return {
+    Name = "Lunar Sodium FPS",
+    Desc = "Убирает тени, текстуры и эффекты для макс. FPS",
+    Enabled = false,
+    OnToggle = function(st)
+        if not st then return end
+        local L, W = game.Lighting, workspace
+        L.GlobalShadows = false; L.FogEnd = 9e9
+        pcall(function() sethiddenproperty(L, "Technology", Enum.Technology.Voxel); settings().Rendering.QualityLevel = Enum.QualityLevel.Level01 end)
+        for _, v in ipairs(W:GetDescendants()) do
+            if v:IsA("BasePart") then v.Material = Enum.Material.SmoothPlastic; v.CastShadow = false
+            elseif v:IsA("ParticleEmitter") or v:IsA("Trail") then v.Enabled = false end
+        end
+    end
+}
+]=])
+
+-- 2. Кросс бар (Прицел)
+writefile("PulseForge/mods/2_Crossbar.lua", [=[
+return {
+    Name = "Кросс бар (Прицел)",
+    Desc = "Неоновый прицел по центру экрана",
+    Enabled = false,
+    OnToggle = function(st)
+        local pg = game.Players.LocalPlayer.PlayerGui
+        if pg:FindFirstChild("PFCross") then pg.PFCross:Destroy() end
+        if not st then return end
+        local g = Instance.new("ScreenGui", pg); g.Name = "PFCross"; g.IgnoreGuiInset = true
+        local d = Instance.new("Frame", g); d.Size = UDim2.new(0, 4, 0, 4); d.Position = UDim2.new(0.5, -2, 0.5, -2); d.BackgroundColor3 = Color3.fromRGB(0, 235, 220)
+    end
+}
+]=])
+
+-- 3. OptiFine Zoom [Z]
+writefile("PulseForge/mods/3_Zoom.lua", [=[
+return {
+    Name = "OptiFine Zoom [Z]",
+    Desc = "Кнопка приближения камеры x3",
+    Enabled = false,
+    OnToggle = function(st)
+        local pg = game.Players.LocalPlayer.PlayerGui
+        if pg:FindFirstChild("PFZoom") then pg.PFZoom:Destroy() end
+        getgenv().PF_Zooming = false
+        if not st then workspace.CurrentCamera.FieldOfView = 70 return end
+        local g = Instance.new("ScreenGui", pg); g.Name = "PFZoom"; g.IgnoreGuiInset = true
+        local b = Instance.new("TextButton", g); b.Size = UDim2.new(0, 44, 0, 44); b.Position = UDim2.new(1, -60, 0.45, 0); b.BackgroundColor3 = Color3.fromRGB(16, 24, 42); b.Text = "Z"; b.TextColor3 = Color3.fromRGB(0, 235, 220); b.Font = Enum.Font.GothamBlack; b.TextSize = 18
+        Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+        b.MouseButton1Click:Connect(function()
+            getgenv().PF_Zooming = not getgenv().PF_Zooming
+            workspace.CurrentCamera.FieldOfView = getgenv().PF_Zooming and 24 or 70
+        end)
+    end
+}
+]=])
+
+-- 4. GTA 6 Graphics (Crystal Water)
+writefile("PulseForge/mods/4_GTA6.lua", [=[
+return {
+    Name = "GTA 6 Graphics (Crystal Water)",
+    Desc = "Свет Vice City, лучи и прозрачная вода",
+    Enabled = false,
+    OnToggle = function(st)
+        local L, W = game.Lighting, workspace
+        for _, v in ipairs(L:GetChildren()) do if v.Name:match("^PF_GTA6_") then v:Destroy() end end
+        if not st then if W.Terrain then W.Terrain.WaterTransparency = 0.3 end return end
+        pcall(function() sethiddenproperty(L, "Technology", Enum.Technology.Future) end)
+        L.ClockTime = 17.3; L.GlobalShadows = true; L.Brightness = 2.35
+        local cc = Instance.new("ColorCorrectionEffect", L); cc.Name = "PF_GTA6_CC"; cc.Contrast = 0.2; cc.Saturation = 0.26; cc.TintColor = Color3.fromRGB(255, 242, 228)
+        local rays = Instance.new("SunRaysEffect", L); rays.Name = "PF_GTA6_Rays"; rays.Intensity = 0.24; rays.Spread = 0.8
+        if W.Terrain then W.Terrain.WaterColor = Color3.fromRGB(35, 195, 215); W.Terrain.WaterTransparency = 0.88; W.Terrain.WaterReflectance = 0.85 end
+    end
+}
+]=])
+
+-- 5. Природа и Солнце (3D)
+writefile("PulseForge/mods/5_Nature.lua", [=[
+return {
+    Name = "Природа и Солнце (3D)",
+    Desc = "Объёмное солнце в небе, 3D-травинки и камушки",
+    Enabled = false,
+    OnToggle = function(st)
+        local L, W, RS, LP = game.Lighting, workspace, game:GetService("RunService"), game.Players.LocalPlayer
+        if W:FindFirstChild("PF_NatureFolder") then W.PF_NatureFolder:Destroy() end
+        if getgenv().PF_NatLoop then getgenv().PF_NatLoop:Disconnect(); getgenv().PF_NatLoop = nil end
+        if not st then return end
+        local folder = Instance.new("Folder", W); folder.Name = "PF_NatureFolder"
+        L.ClockTime = 16.5; L.GlobalShadows = true
+        local sun = Instance.new("Part", folder); sun.Shape = Enum.PartType.Ball; sun.Size = Vector3.new(28, 28, 28); sun.Material = Enum.Material.Neon; sun.Color = Color3.fromRGB(255, 240, 190); sun.Anchored = true; sun.CanCollide = false
+        getgenv().PF_NatLoop = RS.RenderStepped:Connect(function()
+            local r = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+            if r then sun.Position = r.Position + (L:GetSunDirection() * 320) end
+        end)
+    end
+}
+]=])
