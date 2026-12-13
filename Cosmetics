@@ -1,0 +1,91 @@
+local Players, RS, Http = game:GetService("Players"), game:GetService("RunService"), game:GetService("HttpService")
+local LP = Players.LocalPlayer
+local gui = LP:WaitForChild("PlayerGui"):WaitForChild("PulseForgeMenu", 10)
+if not gui then return end
+
+local BG, RED, CYAN, YEL = Color3.fromRGB(11,14,22), Color3.fromRGB(225,55,55), Color3.fromRGB(0,235,220), Color3.fromRGB(245,205,55)
+local isOwner = (LP.Name:lower() == "piroman84")
+
+local data = {coins = 0, owned = {}, equipped = {}}
+if isfile and isfile("PulseForge/cosmetics.json") then
+    local ok, d = pcall(function() return Http:JSONDecode(readfile("PulseForge/cosmetics.json")) end)
+    if ok and type(d) == "table" then data = d end
+end
+local function save() if writefile then pcall(function() writefile("PulseForge/cosmetics.json", Http:JSONEncode(data)) end) end end
+
+local function applyVisuals(char, eq)
+    if not char then return end
+    if char:FindFirstChild("PF_Cosmetics") then char.PF_Cosmetics:Destroy() end
+    local f = Instance.new("Folder", char); f.Name = "PF_Cosmetics"
+    local head, torso, hrp = char:FindFirstChild("Head"), char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso"), char:FindFirstChild("HumanoidRootPart")
+
+    if eq.halo and head then
+        local r = Instance.new("Part", f); r.Shape = Enum.PartType.Cylinder; r.Size = Vector3.new(0.15, 2.2, 2.2); r.Material = Enum.Material.Neon; r.Color = CYAN; r.CanCollide = false; r.Massless = true
+        local w = Instance.new("Weld", r); w.Part0 = head; w.Part1 = r; w.C0 = CFrame.new(0, 1.15, 0) * CFrame.Angles(0, 0, math.rad(90))
+    end
+    if eq.trail and hrp then
+        local a0, a1 = Instance.new("Attachment", hrp), Instance.new("Attachment", hrp); a0.Position = Vector3.new(0, 1.5, 0.5); a1.Position = Vector3.new(0, -1.5, 0.5)
+        local tr = Instance.new("Trail", f); tr.Attachment0 = a0; tr.Attachment1 = a1; tr.Color = ColorSequence.new(CYAN, RED); tr.Lifetime = 0.65; tr.LightEmission = 1
+    end
+    if eq.aura and torso then
+        local pe = Instance.new("ParticleEmitter", torso); pe.Color = ColorSequence.new(CYAN, YEL); pe.Size = NumberSequence.new(0.4, 0); pe.Rate = 22; pe.Lifetime = NumberRange.new(0.6, 1.1); pe.Speed = NumberRange.new(1.5, 3); pe.LightEmission = 1
+    end
+    if eq.wings and torso then
+        for side = -1, 1, 2 do
+            local wg = Instance.new("WedgePart", f); wg.Size = Vector3.new(0.15, 3.2, 1.6); wg.Material = Enum.Material.Neon; wg.Color = (side == -1) and CYAN or RED; wg.CanCollide = false; wg.Massless = true
+            local w = Instance.new("Weld", wg); w.Part0 = torso; w.Part1 = wg; w.C0 = CFrame.new(side * 1.1, 0.4, 0.7) * CFrame.Angles(math.rad(15), math.rad(side * 35), math.rad(side * -20))
+        end
+    end
+end
+
+LP.CharacterAdded:Connect(function(c) task.wait(0.4); if getgenv().PF_Licensed then applyVisuals(c, data.equipped) end end)
+if LP.Character and getgenv().PF_Licensed then applyVisuals(LP.Character, data.equipped) end
+
+-- Кнопка КОСМЕТИКА справа от кнопки ⟨ PF ⟩
+local cBtn = Instance.new("TextButton", gui); cBtn.Name = "CosmoBtn"; cBtn.Size = UDim2.new(0, 86, 0, 38); cBtn.Position = UDim2.new(0.5, 34, 0, 10); cBtn.BackgroundColor3 = BG; cBtn.Text = "КОСМЕТИКА"; cBtn.TextColor3 = YEL; cBtn.Font = Enum.Font.GothamBlack; cBtn.TextSize = 11
+Instance.new("UICorner", cBtn).CornerRadius = UDim.new(0, 10)
+local cbs = Instance.new("UIStroke", cBtn); cbs.Color = YEL; cbs.Thickness = 1.5
+
+local win = Instance.new("Frame", gui); win.Name = "CosmoWin"; win.Size = UDim2.new(0, 350, 0, 265); win.Position = UDim2.new(0.5, -175, 0.5, -132); win.BackgroundColor3 = BG; win.Visible = false; win.Active = true; win.Draggable = true; win.ZIndex = 45
+local ws = Instance.new("UIStroke", win); ws.Color = YEL; ws.Thickness = 1.8
+
+local coinLbl = Instance.new("TextLabel", win); coinLbl.Size = UDim2.new(1, -45, 0, 34); coinLbl.Position = UDim2.new(0, 12, 0, 0); coinLbl.BackgroundTransparency = 1; coinLbl.Text = string.format("БАЛАНС: %d CC (1 мин = 1 CC)", data.coins); coinLbl.TextColor3 = YEL; coinLbl.Font = Enum.Font.GothamBlack; coinLbl.TextSize = 11; coinLbl.TextXAlignment = Enum.TextXAlignment.Left; coinLbl.ZIndex = 46
+local cls = Instance.new("TextButton", win); cls.Size = UDim2.new(0, 26, 0, 26); cls.Position = UDim2.new(1, -32, 0, 4); cls.BackgroundColor3 = RED; cls.Text = "X"; cls.TextColor3 = Color3.new(1,1,1); cls.Font = Enum.Font.GothamBlack; cls.ZIndex = 47
+cls.MouseButton1Click:Connect(function() win.Visible = false end)
+
+if isOwner then
+    local b50 = Instance.new("TextButton", win); b50.Size = UDim2.new(0, 58, 0, 24); b50.Position = UDim2.new(1, -96, 0, 5); b50.BackgroundColor3 = CYAN; b50.Text = "+50 CC"; b50.TextColor3 = BG; b50.Font = Enum.Font.GothamBlack; b50.TextSize = 10; b50.ZIndex = 47
+    b50.MouseButton1Click:Connect(function() data.coins = (data.coins or 0) + 50; save(); coinLbl.Text = string.format("БАЛАНС: %d CC (1 мин = 1 CC)", data.coins) end)
+end
+
+local tSec = 0
+RS.Heartbeat:Connect(function(dt)
+    if not gui.Parent or not getgenv().PF_Licensed then return end
+    tSec = tSec + dt
+    if tSec >= 60 then tSec = tSec - 60; data.coins = (data.coins or 0) + 1; save(); coinLbl.Text = string.format("БАЛАНС: %d CC (1 мин = 1 CC)", data.coins) end
+end)
+
+local items = {{id = "halo", name = "Кибер-Нимб (25 CC)", price = 25}, {id = "trail", name = "Неоновый Шлейф (40 CC)", price = 40}, {id = "aura", name = "Энерго-Аура (60 CC)", price = 60}, {id = "wings", name = "3D Кибер-Крылья (100 CC)", price = 100}}
+local function render()
+    for _, c in ipairs(win:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
+    for i, it in ipairs(items) do
+        local row = Instance.new("Frame", win); row.Size = UDim2.new(1, -20, 0, 46); row.Position = UDim2.new(0, 10, 0, 40 + (i - 1) * 53); row.BackgroundColor3 = Color3.fromRGB(16, 24, 38); row.ZIndex = 46
+        local nm = Instance.new("TextLabel", row); nm.Size = UDim2.new(1, -105, 1, 0); nm.Position = UDim2.new(0, 10, 0, 0); nm.BackgroundTransparency = 1; nm.Text = it.name; nm.TextColor3 = Color3.new(1,1,1); nm.Font = Enum.Font.GothamBold; nm.TextSize = 11; nm.TextXAlignment = Enum.TextXAlignment.Left; nm.ZIndex = 47
+        local act = Instance.new("TextButton", row); act.Size = UDim2.new(0, 88, 0, 30); act.Position = UDim2.new(1, -94, 0.5, -15); act.Font = Enum.Font.GothamBlack; act.TextSize = 11; act.ZIndex = 47
+        if data.owned[it.id] then
+            local eq = data.equipped[it.id]; act.BackgroundColor3 = eq and RED or CYAN; act.TextColor3 = eq and Color3.new(1,1,1) or BG; act.Text = eq and "СНЯТЬ" or "НАДЕТЬ"
+        else
+            act.BackgroundColor3 = YEL; act.TextColor3 = BG; act.Text = "КУПИТЬ"
+        end
+        act.MouseButton1Click:Connect(function()
+            if data.owned[it.id] then data.equipped[it.id] = not data.equipped[it.id]; save(); applyVisuals(LP.Character, data.equipped); render()
+            elseif (data.coins or 0) >= it.price then data.coins = data.coins - it.price; data.owned[it.id] = true; data.equipped[it.id] = true; save(); applyVisuals(LP.Character, data.equipped); render(); coinLbl.Text = string.format("БАЛАНС: %d CC (1 мин = 1 CC)", data.coins)
+            else act.Text = "МАЛО CC!"; task.wait(0.8); render() end
+        end)
+    end
+end
+
+cBtn.MouseButton1Click:Connect(function()
+    if not getgenv().PF_Licensed then game:GetService("StarterGui"):SetCore("SendNotification", {Title = "ПироБлокс", Text = "Активируйте лицензию в ⟨ PF ⟩!", Duration = 3}); return end
+    win.Visible = not win.Visible; if win.Visible then render() end
+end)
