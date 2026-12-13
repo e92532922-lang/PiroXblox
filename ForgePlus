@@ -1,0 +1,2 @@
+local host = "raw." .. "githubusercontent.com"
+local REPO = "https://" .. host .. "/e92532922-lang/PiroXblox/main/"
